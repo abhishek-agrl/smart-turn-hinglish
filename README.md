@@ -4,6 +4,13 @@ An acoustic conversational turn-detection and endpointing model for real-time vo
 
 Smart Turn Hinglish determines whether a speaker has completed their conversational turn or is pausing mid-thought (thinking hesitations, mid-sentence connectives like *"kyunki..."*, *"lekin..."*, *"matlab..."*).
 
+## Hugging Face Hub Repositories
+
+| Repository | Link | Type | Description |
+| :--- | :--- | :--- | :--- |
+| **Gated Validation Benchmark** | [`abhishek-040010/smart-turn-hinglish-val`](https://huggingface.co/datasets/abhishek-040010/smart-turn-hinglish-val) | **Dataset (Gated / Manual Approval)** | 518 gold human Hinglish turns (245 incomplete, 273 complete) with metadata and audio. |
+| **Compiled Production Models** | [`abhishek-040010/smart-turn-hinglish`](https://huggingface.co/abhishek-040010/smart-turn-hinglish) | **Model Hub (Public)** | Production ONNX runtimes for Whisper-Tiny & Whisper-Base with Learned Attention heads. |
+
 ---
 
 ## Comprehensive Benchmark Across Hinglish, English, and Hindi Validation Sets
@@ -177,32 +184,57 @@ python evaluate_smart_turn.py
 
 ---
 
-## ONNX Inference Quickstart
+## ONNX Inference Quickstart from Hugging Face Hub
 
 ```python
 import numpy as np
 import soundfile as sf
 import onnxruntime as ort
 from transformers import WhisperFeatureExtractor
+from huggingface_hub import hf_hub_download
 
-# Initialize feature extractor and ONNX session
+# 1. Download production ONNX model from Hugging Face Hub
+model_path = hf_hub_download(
+    repo_id="abhishek-040010/smart-turn-hinglish",
+    filename="smart-turn-v3-hinglish-whisper-tiny-attention.onnx"
+)
+session = ort.InferenceSession(model_path)
 fe = WhisperFeatureExtractor(chunk_length=8)
-session = ort.InferenceSession("smart-turn-v3-hinglish-finetuned.onnx")
 
-# Load and prepare audio (last 8 seconds at 16 kHz)
-audio, sr = sf.read("user_audio.flac", dtype="float32")
-if len(audio) > 8 * 16000:
-    audio = audio[-8 * 16000:]
+# 2. Load audio and apply Left-Padding (Right-Alignment)
+audio, sr = sf.read("speaker_audio.flac", dtype="float32")
+if audio.ndim > 1:
+    audio = np.mean(audio, axis=-1)
 
-features = fe(audio, sampling_rate=16000, return_tensors="np").input_features  # (1, 80, 800)
+max_samples = 8 * 16000  # 8.0 seconds
+if len(audio) < max_samples:
+    # Left-pad with zeros so final spoken syllable aligns at frame 400
+    padded_audio = np.pad(audio, (max_samples - len(audio), 0), mode="constant")
+else:
+    padded_audio = audio[-max_samples:]
 
-# Run inference
-logits = session.run(None, {"input_features": features.astype(np.float32)})[0]
+# 3. Extract 80-channel log-mel spectrogram
+features = fe(padded_audio, sampling_rate=16000, return_tensors="np").input_features.astype(np.float32)  # (1, 80, 800)
+
+# 4. Predict turn completion probability
+logits = session.run(None, {"input_features": features})[0]
 prob = 1.0 / (1.0 + np.exp(-logits[0][0]))
 
-# Calibrated decision threshold: 0.30 - 0.52
-is_complete = prob >= 0.30
-print(f"Turn Probability: {prob:.3f} -> {'RESPOND' if is_complete else 'WAIT / HOLD'}")
+# Calibrated decision threshold (tau = 0.50 default, tau* = 0.11 calibrated for high hold rate)
+is_turn_complete = prob >= 0.50
+print(f"P(Turn Complete) = {prob:.4f} -> {'RESPOND (Turn Completed)' if is_turn_complete else 'WAIT / HOLD (Mid-Turn Pause)'}")
 ```
 
 ---
+
+## Gated Dataset Access
+
+To load the 518 gold human validation benchmark from Hugging Face Hub:
+
+```python
+from datasets import load_dataset
+
+# Request access at: https://huggingface.co/datasets/abhishek-040010/smart-turn-hinglish-val
+dataset = load_dataset("abhishek-040010/smart-turn-hinglish-val", split="train")
+print(f"Loaded {len(dataset)} validation samples.")
+```
