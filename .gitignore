@@ -1,0 +1,75 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# Large Datasets, Audio Files & Manifests
+dataset_smart_turn_hinglish/
+dataset_prep/*.jsonl
+raw_splits/
+data/
+raw_download/
+*.flac
+*.wav
+*.mp3
+*.ogg
+*.m4a
+
+# Feature Caches & Model Checkpoints
+feature_cache/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+.cache/
+
+# Slurm Logs & Output Directories
+slurm_logs/
+outputs/
+backups/
+*.log
+
+# Third-party engines / submodules
+engines/
+
+# HTML visualizers & temporary test artifacts
+*.html
+
+# OS Artifacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
