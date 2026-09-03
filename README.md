@@ -8,8 +8,8 @@ Smart Turn Hinglish determines whether a speaker has completed their conversatio
 
 | Repository | Link | Type | Description |
 | :--- | :--- | :--- | :--- |
-| **Gated Validation Benchmark** | [`abhishek-040010/smart-turn-hinglish-val`](https://huggingface.co/datasets/abhishek-040010/smart-turn-hinglish-val) | **Dataset (Gated / Manual Approval)** | 518 gold human Hinglish turns (245 incomplete, 273 complete) with metadata and audio. |
-| **Compiled Production Models** | [`abhishek-040010/smart-turn-hinglish`](https://huggingface.co/abhishek-040010/smart-turn-hinglish) | **Model Hub (Public)** | Production ONNX runtimes for Whisper-Tiny & Whisper-Base with Learned Attention heads. |
+| **Validation Benchmark** | [`abhishek-040010/smart-turn-hinglish-val`](https://huggingface.co/datasets/abhishek-040010/smart-turn-hinglish-val) | **Custom Validation Dataset** | 518 gold human Hinglish turns (245 incomplete, 273 complete) with metadata and audio. |
+| **Compiled Production Models** | [`abhishek-040010/smart-turn-hinglish`](https://huggingface.co/abhishek-040010/smart-turn-hinglish) | **Model Hub** | Production ONNX runtimes for Whisper-Tiny & Whisper-Base with Learned Attention heads. |
 
 ---
 
